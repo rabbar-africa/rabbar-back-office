@@ -1,20 +1,36 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { authService } from './service';
 import { leaveToSignIn, signOut } from '@/utils/session';
-import type {
-  LoginCredentials,
-  RegisterPayload,
-  VerifySignInPayload,
+import {
+  isSignedIn,
+  type LoginCredentials,
+  type LoginResponse,
+  type RegisterPayload,
+  type VerifySignInPayload,
 } from './types';
 import { setAccessToken, setRefreshToken } from '@/utils/persistToken';
 import { toaster } from '@/components/ui';
 import { RouteConstants } from '@/shared/constants/routes';
 
-/** Sign-in step 1: checks the password and emails a code. No tokens yet. */
+/** Keeps the session and opens the app. */
+function enterApp(session: LoginResponse) {
+  setAccessToken(session.accessToken);
+  setRefreshToken(session.refreshToken);
+
+  window.location.replace(RouteConstants.overview.base.path);
+}
+
+/**
+ * Sign-in step 1: checks the password and emails a code. No tokens yet,
+ * except on staging, which asks for no code and signs in here.
+ */
 export function useLoginMutation() {
   return useMutation({
     mutationFn: (credentials: LoginCredentials) =>
       authService.login(credentials),
+    onSuccess: (result) => {
+      if (isSignedIn(result)) enterApp(result);
+    },
   });
 }
 
@@ -25,12 +41,7 @@ export function useVerifySignInMutation() {
       authService.verifySignIn(payload),
     // The code screen shows what went wrong beside the code.
     meta: { skipErrorToast: true },
-    onSuccess: (data) => {
-      setAccessToken(data.accessToken);
-      setRefreshToken(data.refreshToken);
-
-      window.location.replace(RouteConstants.overview.base.path);
-    },
+    onSuccess: enterApp,
   });
 }
 

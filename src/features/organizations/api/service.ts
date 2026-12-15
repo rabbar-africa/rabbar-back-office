@@ -15,6 +15,8 @@ import type {
 } from '@/shared/interface/settings';
 import { buildUrlWithQueryParams } from '@/utils/build-url-query';
 import type {
+  IOrganizationDetails,
+  IOrganizationNote,
   CreateOrganizationPayload,
   UpdateOrganizationPayload,
   UpdateOrgBankAccountPayload,
@@ -127,6 +129,56 @@ export const organizationsService = {
   seedDefaults: async (id: string) => {
     const response = await axios.post<ApiResponse<IOrganization>>(
       `${BASE_PATH}/${id}/seed-defaults`
+    );
+    return response.data;
+  },
+};
+
+export const organizationDetailsService = {
+  /** The organization with every address, bank account and note, in one call. */
+  get: async (id: string) => {
+    const response = await axios.get<ApiResponse<IOrganizationDetails>>(
+      `${BASE_PATH}/${id}/details`
+    );
+    return response.data;
+  },
+};
+
+export const organizationNotesService = {
+  getAll: async (id: string) => {
+    const response = await axios.get<ApiResponse<IOrganizationNote[]>>(
+      `${BASE_PATH}/${id}/notes`
+    );
+    return response.data;
+  },
+
+  create: async ({ id, note }: { id: string; note: string }) => {
+    const response = await axios.post<ApiResponse<IOrganizationNote>>(
+      `${BASE_PATH}/${id}/notes`,
+      { note }
+    );
+    return response.data;
+  },
+
+  update: async ({
+    id,
+    noteId,
+    note,
+  }: {
+    id: string;
+    noteId: string;
+    note: string;
+  }) => {
+    const response = await axios.patch<ApiResponse<IOrganizationNote>>(
+      `${BASE_PATH}/${id}/notes/${noteId}`,
+      { note }
+    );
+    return response.data;
+  },
+
+  remove: async ({ id, noteId }: { id: string; noteId: string }) => {
+    const response = await axios.delete<ApiResponse<{ deleted: boolean }>>(
+      `${BASE_PATH}/${id}/notes/${noteId}`
     );
     return response.data;
   },

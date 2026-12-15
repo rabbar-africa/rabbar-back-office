@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { RouteConstants } from '@/shared/constants/routes';
+import { useBackToList } from '@/hooks/useBackToList';
 import {
   useCancelWriteOffInvoiceMutation,
   useDeleteInvoiceMutation,
@@ -52,7 +53,7 @@ export function useInvoiceDetail() {
   const [pendingCancelWriteOff, setPendingCancelWriteOff] = useState(false);
   // const [isSharing, setIsSharing] = useState(false);
 
-  const goBack = () => navigate(RouteConstants.invoices.base.path);
+  const goBack = useBackToList(RouteConstants.invoices.base.path);
 
   const viewPayment = (paymentId: string) =>
     navigate(RouteConstants.payments.detail.generate({ id: paymentId }));

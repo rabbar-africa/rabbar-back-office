@@ -59,6 +59,8 @@ const organizations = {
   create: defineRoute('/organizations/create' as const),
   detail: defineRoute('/organizations/:id' as const),
   edit: defineRoute('/organizations/:id/edit' as const),
+  /** Everything on file about the organization, read-only. */
+  fullDetails: defineRoute('/organizations/:id/details' as const),
   /** One account's statement, from the organization's Banking tab. */
   statement: defineRoute(
     '/organizations/:id/accounts/:accountId/statement' as const

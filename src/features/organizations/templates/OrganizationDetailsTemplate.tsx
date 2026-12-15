@@ -15,6 +15,7 @@ import { ArrowLeft } from '@/assets/custom';
 import Status from '@/components/common/Status';
 import SectionLoader from '@/components/common/SectionLoader';
 import { RouteConstants } from '@/shared/constants/routes';
+import { useBackToList } from '@/hooks/useBackToList';
 import { useUrlState } from '@/hooks/useUrlState';
 import { useGetOrganizationById } from '../api/query';
 import { OrgInvoicesTab } from '../components/tabs/OrgInvoicesTab';
@@ -28,6 +29,7 @@ import { OrgInspectionsTab } from '../components/tabs/OrgInspectionsTab';
 import { OrgJobCardsTab } from '../components/tabs/OrgJobCardsTab';
 import { OrgWhatsappTab } from '../components/tabs/OrgWhatsappTab';
 import { OrgBankingTab } from '../components/tabs/OrgBankingTab';
+import { OrgNotesTab } from '../components/tabs/OrgNotesTab';
 import { OrgExpensesTab } from '../components/tabs/OrgExpensesTab';
 import { DeleteOrganizationModal } from '../components/DeleteOrganizationModal';
 import {
@@ -40,6 +42,7 @@ const TAB_SCHEMA = { tab: { defaultValue: 'invoices' } };
 
 export function OrganizationDetailsTemplate() {
   const navigate = useNavigate();
+  const goToList = useBackToList(RouteConstants.organizations.base.path);
   const { id } = useParams<{ id: string }>();
   const [{ tab }, setUrlState] = useUrlState(TAB_SCHEMA, { replace: true });
   // An unknown ?tab= (old link, typo) falls back instead of showing nothing.
@@ -56,16 +59,15 @@ export function OrganizationDetailsTemplate() {
   const goToEdit = () =>
     navigate(RouteConstants.organizations.edit.generate({ id: id! }));
 
+  const goToFullDetails = () =>
+    navigate(RouteConstants.organizations.fullDetails.generate({ id: id! }));
+
   if (isPending) return <SectionLoader />;
 
   return (
     <Flex direction="column" gap="1.5rem">
       <Flex align="center" gap=".75rem">
-        <Box
-          as="button"
-          onClick={() => navigate(RouteConstants.organizations.base.path)}
-          aria-label="Back to organizations"
-        >
+        <Box as="button" onClick={goToList} aria-label="Back to organizations">
           <ArrowLeft width="1.25rem" color="gray.500" />
         </Box>
         <Text fontSize=".875rem" color="gray.500">
@@ -107,6 +109,9 @@ export function OrganizationDetailsTemplate() {
           <Portal>
             <Menu.Positioner>
               <Menu.Content>
+                <Menu.Item value="view-details" onClick={goToFullDetails}>
+                  View Details
+                </Menu.Item>
                 <Menu.Item value="update" onClick={goToEdit}>
                   Update Organization
                 </Menu.Item>
@@ -155,6 +160,9 @@ export function OrganizationDetailsTemplate() {
           </Tabs.Content>
           <Tabs.Content value="subscription">
             {activeTab === 'subscription' && <OrgSubscriptionTab />}
+          </Tabs.Content>
+          <Tabs.Content value="notes">
+            {activeTab === 'notes' && <OrgNotesTab />}
           </Tabs.Content>
           <Tabs.Content value="banking">
             {activeTab === 'banking' && <OrgBankingTab />}

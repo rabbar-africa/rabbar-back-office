@@ -1,5 +1,6 @@
 import { useNavigate, useParams } from 'react-router-dom';
 import { RouteConstants } from '@/shared/constants/routes';
+import { useBackToList } from '@/hooks/useBackToList';
 import { useGetOrganizationById } from '@/features/organizations/api/query';
 import type { IPaymentReceived } from '@/shared/interface/payment';
 import { useGetPaymentByIdQuery } from '../../api/query';
@@ -12,6 +13,7 @@ import { useReceiptPdf } from '../../hooks/useReceiptPdf';
 export function usePaymentDetail() {
   const { id = '' } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const goBack = useBackToList(RouteConstants.payments.base.path);
 
   const { data, isLoading, isError } = useGetPaymentByIdQuery(id);
   const payment = data?.data as IPaymentReceived | undefined;
@@ -28,7 +30,7 @@ export function usePaymentDetail() {
     organization,
     isLoading,
     isError,
-    goBack: () => navigate(RouteConstants.payments.base.path),
+    goBack,
     openOrganization: () =>
       payment &&
       navigate(

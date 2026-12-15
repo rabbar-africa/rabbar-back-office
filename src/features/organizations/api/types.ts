@@ -3,7 +3,17 @@ import type {
   IPlanLimitRow,
 } from '@/shared/interface/plan-entitlements';
 import type { IBaseFilter } from '@/shared/interface/filter';
-import type { CreateOrgBankAccountPayload } from '@/shared/interface/settings';
+import type {
+  CreateOrgBankAccountPayload,
+  IOrgAddress,
+  IOrgBankAccount,
+  IOrgCurrency,
+  IOrgTax,
+} from '@/shared/interface/settings';
+import type {
+  IOrganizationConfig,
+  SignupSource,
+} from '@/shared/interface/common';
 
 export type UpdateOrgBankAccountPayload = Partial<CreateOrgBankAccountPayload>;
 
@@ -71,8 +81,10 @@ export interface IOrganizationDeletionSummary {
 export interface IOrganizationDeletionRequest {
   requestId: string;
   organization: { id: string; name: string; slug: string };
+  /** False on staging: no code was sent, the typed name is enough. */
+  codeRequired?: boolean;
   /** Masked address the code went to, e.g. "ay*****@rabbar.africa". */
-  sentTo: string;
+  sentTo: string | null;
   expiresAt: string;
   expiresInMinutes: number;
   willDelete: IOrganizationDeletionSummary;
@@ -80,7 +92,8 @@ export interface IOrganizationDeletionRequest {
 
 /** Step 2 (DELETE :id): the emailed code plus the organization's exact name. */
 export interface ConfirmOrganizationDeletionPayload {
-  otp: string;
+  /** Left out when the request said no code is required. */
+  otp?: string;
   confirmName: string;
 }
 
@@ -274,4 +287,89 @@ export interface CreateManualPaymentPayload {
   method: string;
   reference: string;
   note: string;
+}
+
+/** A back-office note on a business. The business never sees it. */
+export interface IOrganizationNote {
+  id: string;
+  organizationId: string;
+  note: string;
+  authorId: string;
+  authorName: string;
+  editedAt: string | null;
+  createdAt: string;
+  /** What the signed-in admin may do: the writer edits; owners also delete. */
+  canEdit: boolean;
+  canDelete: boolean;
+}
+
+/** GET :id/details: everything on file about one organization. */
+export interface IOrganizationDetails {
+  id: string;
+  name: string;
+  slug: string;
+  companyEmail: string | null;
+  /** The business's own number, or the owner's when it has none. */
+  phone: string | null;
+  phone2: string | null;
+  fax: string | null;
+  website: string | null;
+  logoUrl: string | null;
+  taxId: string | null;
+  rcNumber: string | null;
+  registrationNumber: string | null;
+  industry: string | null;
+  description: string | null;
+  timezone: string;
+  currency: string;
+  signupSource?: SignupSource | null;
+  /** Null for businesses from before acceptance was recorded. */
+  termsAcceptedAt?: string | null;
+  termsVersion?: string | null;
+  /** When the "make your first invoice" email went out. */
+  activationEmailSentAt?: string | null;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+  _count?: { users: number };
+
+  owner: {
+    id: string;
+    firstName: string | null;
+    lastName: string | null;
+    email: string | null;
+    phoneNumber: string | null;
+    avatarUrl: string | null;
+    createdAt: string;
+  } | null;
+  subscription: {
+    id: string;
+    status: string;
+    plan: { id: string; tier: string; name: string } | null;
+    currentPeriodStart: string | null;
+    currentPeriodEnd: string | null;
+    /** Negative once the period has ended; null when the plan has no end. */
+    daysUntilExpiry: number | null;
+    isExpiringSoon: boolean;
+    isExpired: boolean;
+  } | null;
+  config:
+    | (IOrganizationConfig & {
+        vatRegistered?: boolean;
+        vatRegisteredFrom?: string | null;
+        defaultFollowUpDays?: number;
+      })
+    | null;
+  defaultCurrency: IOrgCurrency | null;
+  defaultTax: IOrgTax | null;
+  addresses: IOrgAddress[];
+  /** Cash is left out. */
+  bankAccounts: Array<
+    IOrgBankAccount & {
+      openingBalance?: string | number;
+      openingBalanceDate?: string | null;
+    }
+  >;
+  /** Newest first. */
+  notes: IOrganizationNote[];
 }

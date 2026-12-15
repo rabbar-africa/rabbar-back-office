@@ -5,7 +5,7 @@ import type {
   RefreshTokenResponse,
   RegisterPayload,
   RegisterResponse,
-  SignInChallenge,
+  SignInResult,
   VerifySignInPayload,
 } from './types';
 import { type ApiResponse } from '@/shared/interface/api';
@@ -14,10 +14,11 @@ import { type IUser } from '@/shared/interface/user';
 export const authService = {
   /**
    * Sign-in step 1: email and password. Issues no tokens: the API emails a
-   * 6-digit code and returns the challenge to check it against.
+   * 6-digit code and returns the challenge to check it against. On staging
+   * there is no code and the session comes back here.
    */
-  login: async (credentials: LoginCredentials): Promise<SignInChallenge> => {
-    const response = await axios.post<{ data: SignInChallenge }>(
+  login: async (credentials: LoginCredentials): Promise<SignInResult> => {
+    const response = await axios.post<{ data: SignInResult }>(
       'back-office/auth/login',
       {
         email: credentials.email.trim(),

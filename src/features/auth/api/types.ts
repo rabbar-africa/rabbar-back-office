@@ -12,6 +12,15 @@ export interface SignInChallenge {
   sentTo: string;
 }
 
+/**
+ * What the password gets back: a challenge, or the session itself on staging,
+ * where the API asks for no code.
+ */
+export type SignInResult = SignInChallenge | LoginResponse;
+
+export const isSignedIn = (result: SignInResult): result is LoginResponse =>
+  'accessToken' in result;
+
 export interface VerifySignInPayload {
   challengeId: string;
   code: string;

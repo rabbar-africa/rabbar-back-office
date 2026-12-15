@@ -17,6 +17,7 @@ export function InvoiceDetailTemplate() {
     isError,
     payments,
     viewPayment,
+    goBack,
     handleEdit,
     handleRecordPayment,
     handleRecalculate,
@@ -63,6 +64,7 @@ export function InvoiceDetailTemplate() {
       <Stack gap="6">
         <InvoiceDetailHeader
           invoice={invoice}
+          onBack={goBack}
           onEdit={handleEdit}
           onRecordPayment={handleRecordPayment}
           onWriteOff={requestWriteOff}

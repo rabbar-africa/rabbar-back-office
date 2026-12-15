@@ -19,6 +19,11 @@ const { OrganizationEdit } = lazyImport(
   'OrganizationEdit'
 );
 
+const { OrganizationFullDetails } = lazyImport(
+  () => import('../pages/OrganizationFullDetails'),
+  'OrganizationFullDetails'
+);
+
 export const OrganizationRoutes: RouteObject[] = [
   {
     path: RouteConstants.organizations.base.path,
@@ -31,6 +36,10 @@ export const OrganizationRoutes: RouteObject[] = [
   {
     path: RouteConstants.organizations.edit.path,
     element: <OrganizationEdit />,
+  },
+  {
+    path: RouteConstants.organizations.fullDetails.path,
+    element: <OrganizationFullDetails />,
   },
   {
     path: RouteConstants.organizations.statement.path,

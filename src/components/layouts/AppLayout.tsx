@@ -4,10 +4,12 @@ import { UserDashboardContainer } from '../hoc';
 import { Sidebar } from './SideBar';
 import { NavBar } from './NavBar';
 import SectionLoader from '../common/SectionLoader';
+import { useScrollMemory } from '@/hooks/useScrollMemory';
 
 export function AppLayout({ children }: { children: ReactNode }) {
   const [isMobileNavOpen, setMobileNavOpen] = useState(false);
   const [isCollapsed, setCollapsed] = useState(false);
+  const pageScrollRef = useScrollMemory();
 
   return (
     <Box height="100vh" display="flex" flexDirection="column" bg="#F7F7F7">
@@ -22,7 +24,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
 
         <Stack gap={0} flex="1" minHeight={0} minWidth={0} position="relative">
           <NavBar onMenuToggle={() => setMobileNavOpen(true)} />
-          <Box flex="1" overflow="auto">
+          <Box ref={pageScrollRef} flex="1" overflow="auto">
             <UserDashboardContainer pt={'1.75rem'}>
               <Suspense fallback={<SectionLoader />}>{children}</Suspense>
             </UserDashboardContainer>
