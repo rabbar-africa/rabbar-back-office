@@ -23,6 +23,7 @@ import { GearIcon } from '@/assets/custom/GearIcon';
 import { ThreeDotsIcon } from '@/assets/custom/ThreeDotsIcon';
 import { CaretRight } from '@/assets/custom/CaretRight';
 import { BooksIcon } from '@/assets/custom/BooksIcon';
+import { NotePencil } from '@/assets/custom/NotePencil';
 import { NotebookIcon } from '@/assets/custom/NotebookIcon';
 import { ClockCounterClockwise } from '@/assets/custom/ClockCounterClockwise';
 import { useAdminPermissions } from '@/features/admins/api';
@@ -45,6 +46,7 @@ export const ORG_DETAIL_TABS: OrgTab[] = [
   { value: 'customers', label: 'Customers', icon: UsersIcon },
   { value: 'whatsapp', label: 'WhatsApp', icon: ChatCircle },
   { value: 'settings', label: 'Settings', icon: GearIcon },
+  { value: 'notes', label: 'Notes', icon: NotePencil },
   { value: 'banking', label: 'Banking', icon: BooksIcon },
   { value: 'expenses', label: 'Expenses', icon: NotebookIcon },
   { value: 'inspections', label: 'Inspections', icon: TaskIcon },

@@ -28,6 +28,7 @@ import { OrgInspectionsTab } from '../components/tabs/OrgInspectionsTab';
 import { OrgJobCardsTab } from '../components/tabs/OrgJobCardsTab';
 import { OrgWhatsappTab } from '../components/tabs/OrgWhatsappTab';
 import { OrgBankingTab } from '../components/tabs/OrgBankingTab';
+import { OrgNotesTab } from '../components/tabs/OrgNotesTab';
 import { OrgExpensesTab } from '../components/tabs/OrgExpensesTab';
 import { DeleteOrganizationModal } from '../components/DeleteOrganizationModal';
 import {
@@ -155,6 +156,9 @@ export function OrganizationDetailsTemplate() {
           </Tabs.Content>
           <Tabs.Content value="subscription">
             {activeTab === 'subscription' && <OrgSubscriptionTab />}
+          </Tabs.Content>
+          <Tabs.Content value="notes">
+            {activeTab === 'notes' && <OrgNotesTab />}
           </Tabs.Content>
           <Tabs.Content value="banking">
             {activeTab === 'banking' && <OrgBankingTab />}

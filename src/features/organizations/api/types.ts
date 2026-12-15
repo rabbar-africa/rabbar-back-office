@@ -275,3 +275,17 @@ export interface CreateManualPaymentPayload {
   reference: string;
   note: string;
 }
+
+/** A back-office note on a business. The business never sees it. */
+export interface IOrganizationNote {
+  id: string;
+  organizationId: string;
+  note: string;
+  authorId: string;
+  authorName: string;
+  editedAt: string | null;
+  createdAt: string;
+  /** What the signed-in admin may do: the writer edits; owners also delete. */
+  canEdit: boolean;
+  canDelete: boolean;
+}

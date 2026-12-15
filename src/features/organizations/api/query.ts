@@ -5,6 +5,7 @@ import {
   organizationsService,
   organizationRecordsService,
   organizationAddressService,
+  organizationNotesService,
   organizationBankAccountService,
   organizationTransactionSeriesService,
   organizationsSubscriptionService,
@@ -156,6 +157,59 @@ export function useSeedOrganizationDefaults(
     mutationFn: organizationsService.seedDefaults,
     meta: { successMessage: 'Default configuration seeded successfully' },
     onSuccess: invalidate,
+    ...config,
+  });
+}
+
+/* ── Notes ─────────────────────────────────────────────────────────────── */
+
+export function useGetOrganizationNotes(
+  id: string,
+  config?: QueryConfigType<typeof organizationNotesService.getAll>
+) {
+  return useQuery({
+    queryKey: [customQueryKey.organizations.getNotes, id],
+    queryFn: () => organizationNotesService.getAll(id),
+    enabled: !!id,
+    ...config,
+  });
+}
+
+export function useCreateOrganizationNote(
+  config?: MutationConfig<typeof organizationNotesService.create>
+) {
+  return useMutation({
+    mutationFn: organizationNotesService.create,
+    meta: {
+      successMessage: 'Note added',
+      invalidatesQuery: [customQueryKey.organizations.getNotes],
+    },
+    ...config,
+  });
+}
+
+export function useUpdateOrganizationNote(
+  config?: MutationConfig<typeof organizationNotesService.update>
+) {
+  return useMutation({
+    mutationFn: organizationNotesService.update,
+    meta: {
+      successMessage: 'Note updated',
+      invalidatesQuery: [customQueryKey.organizations.getNotes],
+    },
+    ...config,
+  });
+}
+
+export function useDeleteOrganizationNote(
+  config?: MutationConfig<typeof organizationNotesService.remove>
+) {
+  return useMutation({
+    mutationFn: organizationNotesService.remove,
+    meta: {
+      successMessage: 'Note deleted',
+      invalidatesQuery: [customQueryKey.organizations.getNotes],
+    },
     ...config,
   });
 }
