@@ -67,6 +67,7 @@ interface DeleteOrganizationModalProps {
  * Permanently delete an organization, in the API's two steps:
  *   1. request a 6-digit code, emailed to the admin who is signed in;
  *   2. enter that code and type the organization's exact name.
+ * Staging sends no code: step 2 then asks for the name only.
  */
 export function DeleteOrganizationModal({
   open,
@@ -120,7 +121,10 @@ export function DeleteOrganizationModal({
   const nameMatches =
     normalizeName(confirmName) === normalizeName(orgName) &&
     confirmName.trim() !== '';
-  const canDelete = /^\d{6}$/.test(otp) && nameMatches && !expired;
+  // Older APIs don't say, and always need one.
+  const codeRequired = request?.codeRequired !== false;
+  const canDelete =
+    (!codeRequired || /^\d{6}$/.test(otp)) && nameMatches && !expired;
 
   const sendCode = () => {
     setError(null);
@@ -139,7 +143,13 @@ export function DeleteOrganizationModal({
     if (!canDelete) return;
     setError(null);
     confirmDeletion.mutate(
-      { id: orgId, payload: { otp, confirmName: confirmName.trim() } },
+      {
+        id: orgId,
+        payload: {
+          ...(codeRequired && { otp }),
+          confirmName: confirmName.trim(),
+        },
+      },
       {
         onSuccess: () => {
           onOpenChange({ open: false });
@@ -196,9 +206,9 @@ export function DeleteOrganizationModal({
               <>
                 <Dialog.Body p={0}>
                   <Text textStyle="small-regular" color="gray.400">
-                    To continue, we'll email a 6-digit confirmation code to your
-                    own address. You'll then enter that code and type the
-                    organization's name. If you only want to stop this
+                    Next you'll see what will be deleted and type the
+                    organization's name to confirm. We may also email a 6-digit
+                    code to your own address. If you only want to stop this
                     organization using the app, deactivate it instead.
                   </Text>
                   {error && <ErrorNote>{error}</ErrorNote>}
@@ -216,10 +226,10 @@ export function DeleteOrganizationModal({
                     color="white"
                     _hover={{ bg: 'error.400' }}
                     loading={requestDeletion.isPending}
-                    loadingText="Sending…"
+                    loadingText="Please wait…"
                     onClick={sendCode}
                   >
-                    Send confirmation code
+                    Continue
                   </Button>
                 </Dialog.Footer>
               </>
@@ -259,25 +269,35 @@ export function DeleteOrganizationModal({
                       </SimpleGrid>
                     </Box>
 
-                    <CustomInput
-                      label="Confirmation code"
-                      placeholder="6-digit code"
-                      helperText={
-                        expired
-                          ? `The code sent to ${request.sentTo} has expired. Send a new one.`
-                          : `Sent to ${request.sentTo}. Expires in ${formatCountdown(expiresIn)}.`
-                      }
-                      inputProps={{
-                        name: 'otp',
-                        value: otp,
-                        autoComplete: 'one-time-code',
-                        inputMode: 'numeric',
-                        maxLength: 6,
-                        letterSpacing: '0.3em',
-                        onChange: (e) =>
-                          setOtp(e.target.value.replace(/\D/g, '').slice(0, 6)),
-                      }}
-                    />
+                    {codeRequired && (
+                      <CustomInput
+                        label="Confirmation code"
+                        placeholder="6-digit code"
+                        helperText={
+                          expired
+                            ? `The code sent to ${request.sentTo} has expired. Send a new one.`
+                            : `Sent to ${request.sentTo}. Expires in ${formatCountdown(expiresIn)}.`
+                        }
+                        inputProps={{
+                          name: 'otp',
+                          value: otp,
+                          autoComplete: 'one-time-code',
+                          inputMode: 'numeric',
+                          maxLength: 6,
+                          letterSpacing: '0.3em',
+                          onChange: (e) =>
+                            setOtp(
+                              e.target.value.replace(/\D/g, '').slice(0, 6)
+                            ),
+                        }}
+                      />
+                    )}
+
+                    {!codeRequired && expired && (
+                      <ErrorNote>
+                        This request has expired. Close this and start again.
+                      </ErrorNote>
+                    )}
 
                     <CustomInput
                       label={`Type "${orgName}" to confirm`}
@@ -298,23 +318,25 @@ export function DeleteOrganizationModal({
                   p={0}
                   mt="2rem"
                   gap=".75rem"
-                  justifyContent="space-between"
+                  justifyContent={codeRequired ? 'space-between' : 'flex-end'}
                   flexWrap="wrap"
                 >
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="ghost"
-                    color="gray.400"
-                    px="0"
-                    disabled={resendIn > 0 || busy}
-                    loading={requestDeletion.isPending}
-                    onClick={sendCode}
-                  >
-                    {resendIn > 0
-                      ? `Resend code in ${resendIn}s`
-                      : 'Resend code'}
-                  </Button>
+                  {codeRequired && (
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="ghost"
+                      color="gray.400"
+                      px="0"
+                      disabled={resendIn > 0 || busy}
+                      loading={requestDeletion.isPending}
+                      onClick={sendCode}
+                    >
+                      {resendIn > 0
+                        ? `Resend code in ${resendIn}s`
+                        : 'Resend code'}
+                    </Button>
+                  )}
                   <Flex gap=".75rem">
                     <Button
                       type="button"
