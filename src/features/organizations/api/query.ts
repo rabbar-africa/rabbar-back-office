@@ -5,6 +5,7 @@ import {
   organizationsService,
   organizationRecordsService,
   organizationAddressService,
+  organizationDetailsService,
   organizationNotesService,
   organizationBankAccountService,
   organizationTransactionSeriesService,
@@ -31,6 +32,23 @@ export function useGetOrganizationById(
     queryKey: [customQueryKey.organizations.getById, id],
     queryFn: () => organizationsService.getById(id),
     enabled: !!id,
+    ...config,
+  });
+}
+
+/**
+ * Everything on file about one organization. Always refetched on opening:
+ * its parts (addresses, accounts, notes) are edited on other screens.
+ */
+export function useGetOrganizationDetails(
+  id: string,
+  config?: QueryConfigType<typeof organizationDetailsService.get>
+) {
+  return useQuery({
+    queryKey: [customQueryKey.organizations.getDetails, id],
+    queryFn: () => organizationDetailsService.get(id),
+    enabled: !!id,
+    staleTime: 0,
     ...config,
   });
 }

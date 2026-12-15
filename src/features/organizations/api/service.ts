@@ -15,6 +15,7 @@ import type {
 } from '@/shared/interface/settings';
 import { buildUrlWithQueryParams } from '@/utils/build-url-query';
 import type {
+  IOrganizationDetails,
   IOrganizationNote,
   CreateOrganizationPayload,
   UpdateOrganizationPayload,
@@ -128,6 +129,16 @@ export const organizationsService = {
   seedDefaults: async (id: string) => {
     const response = await axios.post<ApiResponse<IOrganization>>(
       `${BASE_PATH}/${id}/seed-defaults`
+    );
+    return response.data;
+  },
+};
+
+export const organizationDetailsService = {
+  /** The organization with every address, bank account and note, in one call. */
+  get: async (id: string) => {
+    const response = await axios.get<ApiResponse<IOrganizationDetails>>(
+      `${BASE_PATH}/${id}/details`
     );
     return response.data;
   },

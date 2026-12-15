@@ -59,6 +59,9 @@ export function OrganizationDetailsTemplate() {
   const goToEdit = () =>
     navigate(RouteConstants.organizations.edit.generate({ id: id! }));
 
+  const goToFullDetails = () =>
+    navigate(RouteConstants.organizations.fullDetails.generate({ id: id! }));
+
   if (isPending) return <SectionLoader />;
 
   return (
@@ -106,6 +109,9 @@ export function OrganizationDetailsTemplate() {
           <Portal>
             <Menu.Positioner>
               <Menu.Content>
+                <Menu.Item value="view-details" onClick={goToFullDetails}>
+                  View Details
+                </Menu.Item>
                 <Menu.Item value="update" onClick={goToEdit}>
                   Update Organization
                 </Menu.Item>

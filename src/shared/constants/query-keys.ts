@@ -57,6 +57,7 @@ export const customQueryKey = {
   organizations: {
     getAll: 'get-all-organizations',
     getById: 'get-organization-by-id',
+    getDetails: 'get-organization-details',
     getAddresses: 'get-organization-addresses',
     getNotes: 'get-organization-notes',
     getBankAccounts: 'get-organization-bank-accounts',
