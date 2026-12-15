@@ -24,6 +24,7 @@ import { useMemo, useCallback } from 'react';
 import { CustomCheckbox } from '../input/CustomCheckBox';
 import { ActionMenu, type TableAction } from './ActionMenu';
 import { PaginationControls } from './PaginationControls';
+import { SCROLL_AREA_ATTR } from '@/hooks/useScrollMemory';
 
 // Re-export TableAction for convenience
 export type { TableAction };
@@ -264,6 +265,7 @@ export function CustomTable<T = any>({
       {tableHeader}
 
       <Table.ScrollArea
+        {...{ [SCROLL_AREA_ATTR]: '' }}
         rounded="md"
         maxH={maxHeight}
         css={{

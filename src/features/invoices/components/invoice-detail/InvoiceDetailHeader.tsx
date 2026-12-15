@@ -17,6 +17,8 @@ import type { IInvoiceResponse } from '@/shared/interface/invoice';
 
 interface InvoiceDetailHeaderProps {
   invoice: IInvoiceResponse;
+  /** Back to the list this invoice was opened from. */
+  onBack: () => void;
   onEdit: () => void;
   onRecordPayment: () => void;
   onWriteOff: () => void;
@@ -34,6 +36,7 @@ interface InvoiceDetailHeaderProps {
 
 export function InvoiceDetailHeader({
   invoice,
+  onBack,
   onEdit,
   onRecordPayment,
   onWriteOff,
@@ -83,7 +86,11 @@ export function InvoiceDetailHeader({
       <Stack gap="1">
         <CustomBreadCrumb
           items={[
-            { label: 'Invoices', to: RouteConstants.invoices.base.path },
+            {
+              label: 'Invoices',
+              to: RouteConstants.invoices.base.path,
+              onClick: onBack,
+            },
             { label: invoice.invoiceNumber, isCurrent: true },
           ]}
         />

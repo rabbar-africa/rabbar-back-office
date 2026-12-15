@@ -9,11 +9,12 @@ import {
   Stack,
   Text,
 } from '@chakra-ui/react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import moment from 'moment';
 import { ArrowLeft } from '@/assets/custom';
 import Status from '@/components/ui/Status';
 import { RouteConstants } from '@/shared/constants/routes';
+import { useBackToList } from '@/hooks/useBackToList';
 import { pascalToCapitalized } from '@/utils/string-formatter';
 import { useGetInspectionByIdQuery } from '../api';
 import { InspectionFindings } from '../components/inspection-detail/InspectionFindings';
@@ -24,7 +25,7 @@ const formatDate = (value?: string | null) =>
 
 export function InspectionDetailTemplate() {
   const { id = '' } = useParams<{ id: string }>();
-  const navigate = useNavigate();
+  const goBack = useBackToList(RouteConstants.inspection.base.path);
   const { data, isLoading, isError } = useGetInspectionByIdQuery(id);
 
   const inspection = data?.data;
@@ -47,11 +48,7 @@ export function InspectionDetailTemplate() {
       <Center py="20">
         <Stack gap="3" align="center">
           <Text color="error.300">Inspection not found.</Text>
-          <Button
-            size="sm"
-            variant="outlineSecondary"
-            onClick={() => navigate(RouteConstants.inspection.base.path)}
-          >
+          <Button size="sm" variant="outlineSecondary" onClick={goBack}>
             Back to inspections
           </Button>
         </Stack>
@@ -84,7 +81,7 @@ export function InspectionDetailTemplate() {
         align="center"
         gap=".5rem"
         alignSelf="flex-start"
-        onClick={() => navigate(RouteConstants.inspection.base.path)}
+        onClick={goBack}
         aria-label="Back to inspections"
       >
         <ArrowLeft width="1.25rem" color="gray.500" />

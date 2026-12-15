@@ -1,13 +1,14 @@
 import { useState, type ReactNode } from 'react';
 import { Box, Button, Flex, Heading, Text, chakra } from '@chakra-ui/react';
 import { type ColumnDef } from '@tanstack/react-table';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import moment from 'moment';
 import { ArrowLeft } from '@/assets/custom';
 import Status from '@/components/common/Status';
 import SectionLoader from '@/components/common/SectionLoader';
 import { CustomTable } from '@/components/table';
 import { RouteConstants } from '@/shared/constants/routes';
+import { useBackToList } from '@/hooks/useBackToList';
 import type {
   IPromoCode,
   IPromoRedemption,
@@ -78,7 +79,6 @@ const redemptionColumns = (
 ];
 
 export function PromoCodeDetailTemplate() {
-  const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
 
   const { data, isPending } = useGetPromoCodeById(id!);
@@ -100,7 +100,7 @@ export function PromoCodeDetailTemplate() {
     },
   });
 
-  const goBack = () => navigate(RouteConstants.promoCodes.base.path);
+  const goBack = useBackToList(RouteConstants.promoCodes.base.path);
 
   if (isPending) return <SectionLoader />;
 

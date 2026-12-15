@@ -6,6 +6,8 @@ import { Link as RouterLink } from 'react-router-dom';
 type CrumbItem = {
   label: React.ReactNode;
   to?: string;
+  /** Replaces following `to` on a plain click (new-tab clicks still use it). */
+  onClick?: () => void;
   isCurrent?: boolean;
   textStyle?: string;
   color?: string;
@@ -37,7 +39,17 @@ export function CustomBreadCrumb({
               ) : it.to ? (
                 <Breadcrumb.Link textStyle={'tiny-regular'} asChild>
                   <Box>
-                    <RouterLink to={it.to}>{it.label}</RouterLink>
+                    <RouterLink
+                      to={it.to}
+                      onClick={(e) => {
+                        if (!it.onClick || e.metaKey || e.ctrlKey || e.shiftKey)
+                          return;
+                        e.preventDefault();
+                        it.onClick();
+                      }}
+                    >
+                      {it.label}
+                    </RouterLink>
                   </Box>
                 </Breadcrumb.Link>
               ) : (
