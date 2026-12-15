@@ -13,7 +13,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { RouteConstants } from '@/shared/constants/routes';
 import { useLoginMutation } from '../api';
 import { takeSignOutReason } from '@/utils/session';
-import type { LoginCredentials } from '../api/types';
+import { isSignedIn, type LoginCredentials } from '../api/types';
 import { SignInCode, type PendingSignIn } from './SignInCode';
 import type { SignInNotice } from './ForgotPassword';
 
@@ -65,6 +65,8 @@ export function Login() {
 
   const requestCode = (values: LoginCredentials) =>
     loginMutation.mutateAsync(values).then((data) => {
+      // Staging: no code, and the app is already opening.
+      if (isSignedIn(data)) return;
       credentials.current = values;
       setRestartReason(null);
       setNotice(null);
@@ -149,7 +151,7 @@ export function Login() {
                 Welcome back
               </Text>
               <Text textStyle="small-regular" color="gray.300" mt=".5rem">
-                Sign in to the Rabbar back office. We'll email you a code to
+                Sign in to the Rabbar back office. We may email you a code to
                 finish signing in.
               </Text>
 
@@ -283,7 +285,7 @@ export function Login() {
                   _hover={{ bg: 'primary.400' }}
                   _active={{ bg: 'primary.500' }}
                   loading={isPending}
-                  loadingText="Sending code…"
+                  loadingText="Signing in…"
                   disabled={isPending}
                 >
                   Continue

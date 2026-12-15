@@ -81,8 +81,10 @@ export interface IOrganizationDeletionSummary {
 export interface IOrganizationDeletionRequest {
   requestId: string;
   organization: { id: string; name: string; slug: string };
+  /** False on staging: no code was sent, the typed name is enough. */
+  codeRequired?: boolean;
   /** Masked address the code went to, e.g. "ay*****@rabbar.africa". */
-  sentTo: string;
+  sentTo: string | null;
   expiresAt: string;
   expiresInMinutes: number;
   willDelete: IOrganizationDeletionSummary;
@@ -90,7 +92,8 @@ export interface IOrganizationDeletionRequest {
 
 /** Step 2 (DELETE :id): the emailed code plus the organization's exact name. */
 export interface ConfirmOrganizationDeletionPayload {
-  otp: string;
+  /** Left out when the request said no code is required. */
+  otp?: string;
   confirmName: string;
 }
 
